@@ -33,15 +33,16 @@ function DiscoverContent() {
 
   // Discover Sub-Page Navigation State: "discover" vs "likes"
   const [activeTab, setActiveTab] = useState<"discover" | "likes">("discover");
-  const [likesSubTab, setLikesSubTab] = useState<"received" | "sent">("received");
+  const [likesSubTab, setLikesSubTab] = useState<"received" | "sent" | "disliked">("received");
 
   // Feed State
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [feedLoading, setFeedLoading] = useState(false);
 
-  // Likes Sent & Received State
+  // Likes Sent, Received & Disliked State
   const [sentLikes, setSentLikes] = useState<LikeItem[]>([]);
   const [receivedLikes, setReceivedLikes] = useState<LikeItem[]>([]);
+  const [dislikedProfiles, setDislikedProfiles] = useState<LikeItem[]>([]);
   const [likesLoading, setLikesLoading] = useState(false);
 
   // Search Query State
@@ -91,15 +92,16 @@ function DiscoverContent() {
     };
   }, [user]);
 
-  // Fetch Likes (Sent and Received)
+  // Fetch Likes (Sent, Received and Disliked)
   const fetchLikes = () => {
     if (!user) return;
     setLikesLoading(true);
     fetch(`/api/swipe?userId=${user.uid}`)
-      .then((res) => (res.ok ? res.json() : { sentLikes: [], receivedLikes: [] }))
+      .then((res) => (res.ok ? res.json() : { sentLikes: [], receivedLikes: [], disliked: [] }))
       .then((data) => {
         setSentLikes(data.sentLikes || []);
         setReceivedLikes(data.receivedLikes || []);
+        setDislikedProfiles(data.disliked || []);
         setLikesLoading(false);
       })
       .catch((err) => {
@@ -219,6 +221,13 @@ function DiscoverContent() {
       )
     );
 
+    // If liking a profile that was previously disliked, remove it from disliked list
+    setDislikedProfiles((prev) =>
+      prev.filter(
+        (item) => item.profile.userId !== targetProfile.userId && item.profile.id !== targetProfile.id
+      )
+    );
+
     if (options?.closeDetail) {
       setSelectedProfile(null);
     }
@@ -265,6 +274,18 @@ function DiscoverContent() {
         (item) => item.profile.userId !== targetProfile.userId && item.profile.id !== targetProfile.id
       )
     );
+
+    // Add to disliked profiles list
+    setDislikedProfiles((prev) => [
+      {
+        id: `pass_${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        profile: targetProfile,
+      },
+      ...prev.filter(
+        (item) => item.profile.userId !== targetProfile.userId && item.profile.id !== targetProfile.id
+      ),
+    ]);
 
     if (options?.closeDetail) {
       setSelectedProfile(null);
@@ -631,6 +652,21 @@ function DiscoverContent() {
                       {sentLikes.length}
                     </span>
                   </button>
+
+                  <button
+                    onClick={() => setLikesSubTab("disliked")}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                      likesSubTab === "disliked"
+                        ? "bg-text text-white shadow-xs"
+                        : "bg-surface-muted text-text-secondary hover:text-text hover:bg-border/60"
+                    }`}
+                  >
+                    <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>Disliked</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/20 font-extrabold">
+                      {dislikedProfiles.length}
+                    </span>
+                  </button>
                 </div>
 
                 {likesLoading ? (
@@ -763,7 +799,7 @@ function DiscoverContent() {
                       </button>
                     </div>
                   )
-                ) : (
+                ) : likesSubTab === "sent" ? (
                   /* SENT LIKES LIST */
                   sentLikes.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -868,6 +904,121 @@ function DiscoverContent() {
                       </h3>
                       <p className="text-xs text-text-secondary mb-6 leading-relaxed">
                         When you like cards in Discover, they will appear here so you can keep track of everyone you are interested in!
+                      </p>
+                      <button
+                        onClick={() => setActiveTab("discover")}
+                        className="btn btn-primary px-6 py-2.5 text-xs font-bold"
+                      >
+                        Explore Discover
+                      </button>
+                    </div>
+                  )
+                ) : (
+                  /* DISLIKED PROFILES LIST */
+                  dislikedProfiles.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                      {dislikedProfiles.map((item) => {
+                        const prof = item.profile;
+                        const photo = prof.photos?.[0];
+                        return (
+                          <div
+                            key={item.id}
+                            onClick={() => setSelectedProfile(prof)}
+                            className="group relative rounded-3xl overflow-hidden bg-white border border-border shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col"
+                          >
+                            <div className="relative aspect-[3/4] w-full bg-surface-muted overflow-hidden">
+                              {photo ? (
+                                <img
+                                  src={photo}
+                                  alt={prof.name}
+                                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 filter grayscale-[20%] group-hover:grayscale-0"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex flex-col items-center justify-center bg-accent-soft p-6">
+                                  <div className="w-16 h-16 rounded-full bg-white shadow-xs flex items-center justify-center font-bold text-2xl text-accent mb-2">
+                                    {prof.name?.charAt(0) || "U"}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Gradient Scrim */}
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+
+                              {/* Status Pill */}
+                              <div className="absolute top-3 left-3 z-20">
+                                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-black/60 text-white text-[11px] font-bold backdrop-blur-md">
+                                  <X className="w-3 h-3 stroke-[2.5] text-danger" />
+                                  <span>Passed</span>
+                                </span>
+                              </div>
+
+                              {/* Reconsider Action Button */}
+                              <div className="absolute bottom-3 right-3 z-20">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleLike(prof);
+                                  }}
+                                  className="btn btn-primary px-3.5 py-2 text-xs font-bold shadow-md hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+                                  title="Reconsider and send like"
+                                >
+                                  <Heart className="w-3.5 h-3.5 fill-white" />
+                                  <span>Reconsider</span>
+                                </button>
+                              </div>
+
+                              {/* Info Overlay */}
+                              <div className="absolute bottom-0 left-0 right-36 p-4 text-white z-10 pointer-events-none">
+                                <h3 className="text-xl font-extrabold font-display tracking-tight text-white drop-shadow-sm truncate">
+                                  {prof.name}, {prof.age}
+                                </h3>
+                                {prof.address && (
+                                  <p className="text-xs text-white/85 truncate flex items-center gap-1 mt-0.5">
+                                    <MapPin className="w-3 h-3 text-accent flex-shrink-0" />
+                                    <span>{prof.address}</span>
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Card footer details */}
+                            <div className="p-4 flex-1 flex flex-col justify-between gap-2">
+                              {prof.bio ? (
+                                <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">
+                                  &ldquo;{prof.bio}&rdquo;
+                                </p>
+                              ) : (
+                                <p className="text-xs text-text-tertiary italic">
+                                  Passed profile
+                                </p>
+                              )}
+                              {prof.interests && prof.interests.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                  {prof.interests.slice(0, 3).map((tag) => (
+                                    <span
+                                      key={tag}
+                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F3EF] text-text-secondary border border-border/60"
+                                    >
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="card p-10 text-center max-w-md mx-auto my-12 border border-border/80 shadow-sm">
+                      <div className="w-14 h-14 rounded-full bg-surface-muted text-text-secondary flex items-center justify-center mx-auto mb-4">
+                        <X className="w-7 h-7 stroke-[2.5]" />
+                      </div>
+                      <h3 className="text-xl font-bold font-display text-text mb-2">
+                        No disliked profiles
+                      </h3>
+                      <p className="text-xs text-text-secondary mb-6 leading-relaxed">
+                        Anyone you pass on in Discover will be kept here in case you want to reconsider and give them a chance!
                       </p>
                       <button
                         onClick={() => setActiveTab("discover")}

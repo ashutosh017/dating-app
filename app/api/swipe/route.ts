@@ -119,7 +119,7 @@ export async function GET(req: NextRequest) {
     }
 
     try {
-      const [sentSwipes, receivedSwipes] = await Promise.all([
+      const [sentSwipes, receivedSwipes, dislikedSwipes] = await Promise.all([
         prisma.swipe.findMany({
           where: { swiperId: userId, type: "LIKE" },
           orderBy: { createdAt: "desc" },
@@ -134,6 +134,15 @@ export async function GET(req: NextRequest) {
           orderBy: { createdAt: "desc" },
           include: {
             swiper: {
+              include: { profile: true },
+            },
+          },
+        }),
+        prisma.swipe.findMany({
+          where: { swiperId: userId, type: "PASS" },
+          orderBy: { createdAt: "desc" },
+          include: {
+            target: {
               include: { profile: true },
             },
           },
@@ -156,10 +165,18 @@ export async function GET(req: NextRequest) {
           profile: s.swiper.profile,
         }));
 
-      return NextResponse.json({ sentLikes, receivedLikes });
+      const disliked = dislikedSwipes
+        .filter((s: any) => s.target?.profile)
+        .map((s: any) => ({
+          id: s.id,
+          createdAt: s.createdAt.toISOString(),
+          profile: s.target.profile,
+        }));
+
+      return NextResponse.json({ sentLikes, receivedLikes, disliked });
     } catch (dbErr) {
       console.warn("Prisma GET /api/swipe error:", dbErr);
-      return NextResponse.json({ sentLikes: [], receivedLikes: [] });
+      return NextResponse.json({ sentLikes: [], receivedLikes: [], disliked: [] });
     }
   } catch (error: any) {
     if (error?.digest === "NEXT_PRERENDER_INTERRUPTED") {
