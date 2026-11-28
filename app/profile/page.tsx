@@ -11,7 +11,6 @@ import {
   GraduationCap,
   Edit3,
   LogOut,
-  Sparkles,
   CheckCircle,
   ShieldCheck,
   Heart,
@@ -28,7 +27,7 @@ function ProfileContent() {
       <div className="min-h-screen flex flex-col bg-bg">
         <Navbar onOpenAuth={() => setIsAuthOpen(true)} />
         <main className="flex-1 max-w-md w-full mx-auto px-6 py-16 flex flex-col items-center justify-center text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center mb-5 shadow-glow">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center mb-5 shadow-sm">
             <Heart className="w-8 h-8 text-white fill-white" />
           </div>
           <h2 className="text-2xl font-bold font-display text-text mb-2">
@@ -99,8 +98,8 @@ function ProfileContent() {
 
           <p className="text-[11px] text-text-secondary mt-2">
             {completionPercentage < 100
-              ? "Add photos and passions to increase match recommendations by 3x."
-              : "Your dating profile is in prime shape for discovery!"}
+              ? "Complete your profile details to help people get to know you better."
+              : "Your dating profile is complete and ready for discovery."}
           </p>
         </div>
 
@@ -211,17 +210,15 @@ function ProfileContent() {
           {/* Passions & Interests */}
           {profile.interests && profile.interests.length > 0 && (
             <div className="p-4 border-t border-border/80">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary block mb-2.5 flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-accent" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary block mb-2.5">
                 Passions &amp; Hobbies
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {profile.interests.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F3EF] text-text border border-border/70"
+                    className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F3EF] text-text border border-border/70"
                   >
-                    <Sparkles className="w-3 h-3 text-accent" />
                     {tag}
                   </span>
                 ))}
@@ -231,7 +228,7 @@ function ProfileContent() {
         </div>
 
         {/* Account Details & Sign Out */}
-        <div className="space-y-3">
+        <div>
           <div className="card p-4 flex items-center justify-between border border-border bg-white shadow-xs">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary block">
@@ -249,13 +246,6 @@ function ProfileContent() {
               <LogOut className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Log out</span>
             </button>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-            <p className="text-xs text-emerald-800 font-medium leading-relaxed">
-              <strong>Real-time alerts active:</strong> You&apos;ll be notified immediately when someone nearby likes your card so you can match and chat.
-            </p>
           </div>
         </div>
       </main>

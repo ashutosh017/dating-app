@@ -8,7 +8,6 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
 } from "lucide-react";
 import { UserProfile } from "@/lib/types";
 
@@ -157,7 +156,7 @@ function ProfileCard({ profile, onSelect, onQuickLike, onQuickDislike }: Profile
             onClick={handleLikeClick}
             className={`w-11 h-11 rounded-full flex items-center justify-center shadow-md backdrop-blur-md hover:scale-110 active:scale-95 transition-all ${
               isLiked
-                ? "bg-accent text-white shadow-glow"
+                ? "bg-accent text-white"
                 : "bg-white/95 hover:bg-accent hover:text-white text-accent"
             }`}
             title="Like Profile"
@@ -213,9 +212,8 @@ function ProfileCard({ profile, onSelect, onQuickLike, onQuickDislike }: Profile
             {profile.interests.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F3EF] text-text-secondary border border-border/60"
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F3EF] text-text-secondary border border-border/60"
               >
-                <Sparkles className="w-2.5 h-2.5 text-accent" />
                 {tag}
               </span>
             ))}

@@ -42,7 +42,7 @@ export function Navbar({ onOpenAuth, unreadCount = 0 }: NavbarProps) {
         <div className="max-w-6xl mx-auto flex items-center justify-between px-6 h-16">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-2.5 group select-none">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center shadow-sm group-hover:shadow-glow transition-all duration-300 group-hover:scale-105">
+            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center shadow-sm group-hover:shadow-md transition-all duration-300 group-hover:scale-105">
               <Flame className="w-5 h-5 text-white fill-white" />
             </div>
             <div className="flex flex-col">
@@ -70,7 +70,7 @@ export function Navbar({ onOpenAuth, unreadCount = 0 }: NavbarProps) {
                   <Icon className={`w-4 h-4 ${isActive ? "text-accent stroke-[2.5]" : "stroke-[2]"}`} />
                   <span>{item.label}</span>
                   {Boolean(item.badge && item.badge > 0) && (
-                    <span className="w-4 h-4 bg-accent text-white rounded-full text-[9px] font-black flex items-center justify-center animate-pulse">
+                    <span className="w-4 h-4 bg-accent text-white rounded-full text-[9px] font-black flex items-center justify-center">
                       {item.badge}
                     </span>
                   )}

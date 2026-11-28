@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Check, Plus, Sparkles, MapPin, Camera, User, Heart } from "lucide-react";
+import { X, Check, Plus, MapPin, Camera, User, Heart } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const INTEREST_CATEGORIES = [
@@ -255,7 +255,7 @@ export function OnboardingModal({ isOpen, onComplete, onClose }: OnboardingModal
               {step === 1 && "Create Your Dating Card"}
               {step === 2 && "Location & Background"}
               {step === 3 && "Photos (Upload 1 to 3)"}
-              {step === 4 && "Passions & Chemistry"}
+              {step === 4 && "Interests & Hobbies"}
             </h2>
           </div>
 
@@ -591,10 +591,8 @@ export function OnboardingModal({ isOpen, onComplete, onClose }: OnboardingModal
                           : "bg-surface-muted text-text-secondary hover:text-text hover:bg-border/60"
                       }`}
                     >
-                      {isSelected ? (
+                      {isSelected && (
                         <Check className="w-3.5 h-3.5 stroke-[3] text-white" />
-                      ) : (
-                        <Sparkles className="w-3 h-3 text-text-tertiary" />
                       )}
                       <span>{interest}</span>
                     </button>

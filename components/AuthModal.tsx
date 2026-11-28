@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Heart, ShieldCheck, MessageCircle, Sparkles } from "lucide-react";
+import { X, Heart, ShieldCheck, MessageCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 interface AuthModalProps {
@@ -46,13 +46,8 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
         {/* Modal Brand Header */}
         <div className="text-center mb-6">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center mx-auto mb-4 shadow-glow">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center mx-auto mb-4 shadow-sm">
             <Heart className="w-7 h-7 text-white fill-white" />
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-bold mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AUTHENTIC CONNECTIONS</span>
           </div>
 
           <h2 className="text-2xl font-bold font-display text-text tracking-tight">

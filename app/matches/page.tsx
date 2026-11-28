@@ -13,7 +13,6 @@ import {
   Clock,
   Compass,
   Search,
-  Sparkles,
   ChevronRight,
   ShieldCheck,
 } from "lucide-react";
@@ -190,7 +189,7 @@ function MatchesContent() {
               </div>
             ) : !user ? (
               <div className="card p-10 text-center max-w-md mx-auto my-12 shadow-sm border border-border/80">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center mx-auto mb-4 shadow-glow">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center mx-auto mb-4 shadow-sm">
                   <Heart className="w-7 h-7 text-white fill-white" />
                 </div>
                 <h3 className="text-xl font-bold font-display text-text mb-2">
@@ -212,7 +211,7 @@ function MatchesContent() {
               /* Genuine Empty State */
               <div className="card p-10 text-center max-w-md mx-auto my-12 border border-border/80 shadow-sm">
                 <div className="w-14 h-14 rounded-2xl bg-accent-soft text-accent flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="w-7 h-7" />
+                  <Heart className="w-7 h-7" />
                 </div>
                 <h3 className="text-xl font-bold font-display text-text mb-2">
                   No messages yet
@@ -230,11 +229,10 @@ function MatchesContent() {
               </div>
             ) : (
               <div className="space-y-6">
-                {/* Horizontal "New Sparks" Story Tray */}
+                {/* Horizontal Story Tray */}
                 <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-accent" />
-                    <span>Recent Connections</span>
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3">
+                    Recent Connections
                   </h2>
 
                   <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">

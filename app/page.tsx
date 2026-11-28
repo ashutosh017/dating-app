@@ -17,7 +17,6 @@ import {
   RefreshCw,
   Users,
   Search,
-  Sparkles,
   Heart,
   MessageCircle,
   ShieldCheck,
@@ -369,7 +368,7 @@ function DiscoverContent() {
   if (authLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-bg items-center justify-center">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center shadow-glow mb-4 animate-bounce">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center shadow-sm mb-4">
           <Heart className="w-6 h-6 text-white fill-white" />
         </div>
         <span className="text-sm font-bold tracking-tight text-text font-display">
@@ -389,23 +388,17 @@ function DiscoverContent() {
         }} />
 
         <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-12 sm:py-20 flex flex-col items-center justify-center text-center">
-          {/* Hero Header */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-soft text-accent border border-accent/20 text-xs font-bold mb-6">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AUTHENTIC DATING &amp; MEANINGFUL CONNECTIONS</span>
-          </div>
-
           <h1 className="text-4xl sm:text-6xl font-black text-text tracking-tight font-display max-w-2xl leading-[1.1] mb-5">
-            Where real chemistry happens naturally.
+            Meet genuine singles nearby.
           </h1>
 
           <p className="text-sm sm:text-base font-medium text-text-secondary max-w-lg mx-auto mb-10 leading-relaxed">
-            Browse profiles nearby, connect based on shared passions, and start chatting the moment sparks fly.
+            Browse profiles, connect over shared passions, and start chatting the moment sparks fly.
           </p>
 
           {/* Sign In Card */}
           <div id="home-signin-card" className="w-full max-w-md card p-8 sm:p-10 shadow-lg border border-border/80">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center mx-auto mb-5 shadow-glow">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF385C] to-[#E11D48] flex items-center justify-center mx-auto mb-5 shadow-sm">
               <Heart className="w-7 h-7 text-white fill-white" />
             </div>
 
@@ -413,7 +406,7 @@ function DiscoverContent() {
               Sign in to start exploring
             </h2>
             <p className="text-xs sm:text-sm font-medium text-text-secondary mb-6">
-              Instant access to singles near you. No passwords, one click.
+              Connect and chat with people nearby.
             </p>
 
             {homeAuthError && (
@@ -436,27 +429,6 @@ function DiscoverContent() {
               </svg>
               <span>{homeAuthLoading ? "Connecting to Google..." : "Continue with Google"}</span>
             </button>
-
-            {/* Feature Highlights Grid */}
-            <div className="grid grid-cols-3 gap-3 pt-6 mt-6 border-t border-border/80 text-left">
-              <div className="p-3 rounded-2xl bg-surface-muted/60">
-                <Compass className="w-4 h-4 text-accent mb-1.5" />
-                <h4 className="text-xs font-bold text-text">Grid Browse</h4>
-                <p className="text-[10px] text-text-secondary mt-0.5">Explore at your pace</p>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-surface-muted/60">
-                <MessageCircle className="w-4 h-4 text-emerald-600 mb-1.5" />
-                <h4 className="text-xs font-bold text-text">Instant Chat</h4>
-                <p className="text-[10px] text-text-secondary mt-0.5">Live real-time text</p>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-surface-muted/60">
-                <ShieldCheck className="w-4 h-4 text-blue-600 mb-1.5" />
-                <h4 className="text-xs font-bold text-text">Authentic</h4>
-                <p className="text-[10px] text-text-secondary mt-0.5">Real connections</p>
-              </div>
-            </div>
           </div>
         </main>
       </div>
@@ -653,7 +625,7 @@ function DiscoverContent() {
                         : "bg-surface-muted text-text-secondary hover:text-text hover:bg-border/60"
                     }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Heart className="w-3.5 h-3.5" />
                     <span>Sent Likes</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/20 font-extrabold">
                       {sentLikes.length}
@@ -760,9 +732,8 @@ function DiscoverContent() {
                                   {prof.interests.slice(0, 3).map((tag) => (
                                     <span
                                       key={tag}
-                                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F3EF] text-text-secondary border border-border/60"
+                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F3EF] text-text-secondary border border-border/60"
                                     >
-                                      <Sparkles className="w-2.5 h-2.5 text-accent" />
                                       {tag}
                                     </span>
                                   ))}
@@ -875,9 +846,8 @@ function DiscoverContent() {
                                   {prof.interests.slice(0, 3).map((tag) => (
                                     <span
                                       key={tag}
-                                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F3EF] text-text-secondary border border-border/60"
+                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F3EF] text-text-secondary border border-border/60"
                                     >
-                                      <Sparkles className="w-2.5 h-2.5 text-accent" />
                                       {tag}
                                     </span>
                                   ))}
@@ -891,7 +861,7 @@ function DiscoverContent() {
                   ) : (
                     <div className="card p-10 text-center max-w-md mx-auto my-12 border border-border/80 shadow-sm">
                       <div className="w-14 h-14 rounded-full bg-accent-soft text-accent flex items-center justify-center mx-auto mb-4">
-                        <Sparkles className="w-7 h-7" />
+                        <Heart className="w-7 h-7" />
                       </div>
                       <h3 className="text-xl font-bold font-display text-text mb-2">
                         No sent likes yet

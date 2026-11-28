@@ -5,7 +5,6 @@ import { motion, useMotionValue, useTransform, AnimatePresence } from "framer-mo
 import {
   Heart,
   X,
-  Sparkles,
   MapPin,
   Briefcase,
   GraduationCap,
@@ -53,7 +52,7 @@ export function SwipeDeck({ profiles, onSwipe, onReset }: SwipeDeckProps) {
     return (
       <div className="relative w-full max-w-sm mx-auto h-[calc(100dvh-220px)] min-h-[420px] max-h-[560px] sm:h-[540px] flex flex-col items-center justify-center p-6 bg-white rounded-3xl border-3 border-coy-dark shadow-pop-lg text-center select-none">
         <div className="w-16 h-16 rounded-2xl bg-coy-yellow border-2 border-coy-dark shadow-pop-sm flex items-center justify-center mb-4 rotate-3">
-          <Sparkles className="w-8 h-8 text-coy-dark fill-coy-dark" />
+          <Heart className="w-8 h-8 text-coy-dark fill-coy-dark" />
         </div>
         <h3 className="text-2xl font-black text-coy-dark tracking-tight mb-2">
           You&apos;ve seen everyone!
@@ -130,15 +129,6 @@ export function SwipeDeck({ profiles, onSwipe, onReset }: SwipeDeckProps) {
           title="Pass"
         >
           <X className="w-7 h-7 stroke-[3] group-hover:scale-110 transition-transform" />
-        </button>
-
-        {/* Superlike / Sparkle Button */}
-        <button
-          onClick={() => handleSwipeAction("LIKE")}
-          className="w-12 h-12 rounded-full bg-[#FFE45C] border-2 border-coy-dark shadow-pop flex items-center justify-center text-coy-dark hover:bg-[#FFDB33] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
-          title="Superlike"
-        >
-          <Sparkles className="w-5 h-5 fill-coy-dark text-coy-dark" />
         </button>
 
         {/* Like Button */}

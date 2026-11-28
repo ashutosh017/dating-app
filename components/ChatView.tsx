@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Send, ArrowLeft, Check, Sparkles } from "lucide-react";
+import { Send, ArrowLeft, Check, Heart } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ChatMessage, UserProfile } from "@/lib/types";
 import { getPusherClient } from "@/lib/pusher/client";
@@ -187,8 +187,8 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
         {/* Match Announcement Header */}
         <div className="text-center py-3">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-accent-soft text-accent text-xs font-bold border border-accent/20 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>You matched with {matchedProfile.name}</span>
+            <Heart className="w-3.5 h-3.5 fill-accent" />
+            <span>Matched with {matchedProfile.name}</span>
           </span>
         </div>
 

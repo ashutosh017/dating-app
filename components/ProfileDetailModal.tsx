@@ -8,7 +8,6 @@ import {
   MapPin,
   Briefcase,
   GraduationCap,
-  Sparkles,
   ChevronLeft,
   ChevronRight,
   User,
@@ -179,12 +178,11 @@ export function ProfileDetailModal({
           <div className="p-6 space-y-6 bg-white">
             {/* Bio Card */}
             {profile.bio && (
-              <div className="p-4 rounded-2xl bg-gradient-to-tr from-[#FAF9F6] to-[#FFF8F9] border border-border/80">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-accent flex items-center gap-1.5 mb-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  About Me
+              <div className="p-4 rounded-2xl bg-surface-hover/60 border border-border/80">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary block mb-1.5">
+                  About
                 </span>
-                <p className="text-sm font-medium text-text leading-relaxed italic">
+                <p className="text-sm font-medium text-text leading-relaxed">
                   &ldquo;{profile.bio}&rdquo;
                 </p>
               </div>
@@ -249,20 +247,18 @@ export function ProfileDetailModal({
               </div>
             </div>
 
-            {/* Passions & Chemistry */}
+            {/* Passions & Interests */}
             {profile.interests && profile.interests.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-accent" />
-                  Passions &amp; Interests
+                <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3">
+                  Interests &amp; Passions
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {profile.interests.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF9F6] text-text border border-border hover:border-accent/40 transition-colors"
+                      className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF9F6] text-text border border-border transition-colors"
                     >
-                      <Sparkles className="w-3 h-3 text-accent" />
                       {tag}
                     </span>
                   ))}
@@ -273,7 +269,7 @@ export function ProfileDetailModal({
         </div>
 
         {/* Floating Bottom Sticky Action Dock */}
-        <div className="flex-shrink-0 border-t border-border/80 p-4 bg-white/95 backdrop-blur-md flex items-center justify-between gap-3 shadow-lg">
+        <div className="flex-shrink-0 border-t border-border/80 p-4 bg-white flex items-center justify-between gap-3 shadow-lg">
           {/* Pass / Dislike */}
           <button
             onClick={handleDislike}
@@ -289,7 +285,7 @@ export function ProfileDetailModal({
             onClick={handleLike}
             className={`flex-1 btn py-3.5 text-sm font-bold shadow-md transition-all ${
               liked
-                ? "bg-accent text-white shadow-glow"
+                ? "bg-accent text-white"
                 : "btn-primary hover:scale-[1.02]"
             }`}
           >

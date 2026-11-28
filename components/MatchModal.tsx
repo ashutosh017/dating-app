@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
-import { Heart, MessageCircle, Send, X, Sparkles } from "lucide-react";
+import { Heart, MessageCircle, Send, X } from "lucide-react";
 import { UserProfile } from "@/lib/types";
 
 interface MatchModalProps {
@@ -82,12 +82,6 @@ export function MatchModal({
           <X className="w-4 h-4 stroke-[2.5]" />
         </button>
 
-        {/* Header Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-accent-soft text-accent text-xs font-bold border border-accent/20 mb-4 shadow-xs">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>MUTUAL ATTRACTION</span>
-        </div>
-
         <h2 className="text-3xl sm:text-4xl font-black font-display text-text tracking-tight mb-1">
           It&apos;s a Match!
         </h2>
@@ -95,10 +89,10 @@ export function MatchModal({
           You and <span className="text-text font-bold">{matchedProfile.name}</span> liked each other.
         </p>
 
-        {/* Interlocking Avatar Circles with Glowing Rings */}
+        {/* Interlocking Avatar Circles */}
         <div className="relative flex items-center justify-center mb-8 h-28">
           {/* User 1 Photo */}
-          <div className="w-22 h-22 rounded-full p-1 bg-gradient-to-tr from-[#FF385C] to-[#E11D48] shadow-glow absolute left-1/2 -translate-x-16 z-10 -rotate-6 transition-transform">
+          <div className="w-22 h-22 rounded-full p-1 bg-gradient-to-tr from-[#FF385C] to-[#E11D48] shadow-md absolute left-1/2 -translate-x-16 z-10 -rotate-6 transition-transform">
             <div className="w-full h-full rounded-full overflow-hidden bg-surface-muted ring-3 ring-white flex items-center justify-center font-bold text-2xl text-accent">
               {currentPhoto ? (
                 <img src={currentPhoto} alt="You" className="w-full h-full object-cover" />
@@ -109,7 +103,7 @@ export function MatchModal({
           </div>
 
           {/* User 2 Photo */}
-          <div className="w-22 h-22 rounded-full p-1 bg-gradient-to-tr from-[#7C3AED] to-[#FF385C] shadow-glow absolute left-1/2 -translate-x-2 z-20 rotate-6 transition-transform">
+          <div className="w-22 h-22 rounded-full p-1 bg-gradient-to-tr from-[#FF385C] to-[#E11D48] shadow-md absolute left-1/2 -translate-x-2 z-20 rotate-6 transition-transform">
             <div className="w-full h-full rounded-full overflow-hidden bg-surface-muted ring-3 ring-white flex items-center justify-center font-bold text-2xl text-accent">
               {matchedPhoto ? (
                 <img src={matchedPhoto} alt={matchedProfile.name} className="w-full h-full object-cover" />
