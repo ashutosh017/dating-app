@@ -41,8 +41,8 @@ export async function POST(req: NextRequest) {
         update: {},
         create: {
           id: userId,
-          name: profile.name || "Sparks Member",
-          email: `${userId}@sparks.app`,
+          name: profile.name || "Titanic Member",
+          email: `${userId}@titanic.app`,
         },
       });
 

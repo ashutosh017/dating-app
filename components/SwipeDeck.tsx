@@ -290,9 +290,6 @@ function CardItem({
             <h2 className="text-3xl font-black text-white tracking-tight drop-shadow-md">
               {profile.name}, {profile.age}
             </h2>
-            {profile.verified && (
-              <CheckCircle className="w-6 h-6 fill-coy-mint text-coy-dark stroke-[2]" />
-            )}
           </div>
 
           {/* Quick Badges Row */}

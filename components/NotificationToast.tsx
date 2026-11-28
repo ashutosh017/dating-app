@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Heart, Sparkles, X, ArrowRight } from "lucide-react";
+import { Heart, X, ArrowRight, Sparkles } from "lucide-react";
 import { LikeNotification } from "@/lib/types";
 
 interface NotificationToastProps {
@@ -18,11 +18,11 @@ export function NotificationToast({
   if (!notification) return null;
 
   return (
-    <div className="fixed top-20 right-4 sm:right-8 z-50 max-w-sm w-full bg-white rounded-2xl border-3 border-coy-dark shadow-pop-lg p-4 animate-in slide-in-from-top-4 duration-200 select-none">
-      <div className="flex items-start gap-3">
-        {/* Avatar / Icon */}
+    <div className="fixed top-20 right-4 sm:right-8 z-50 max-w-sm w-full card shadow-xl p-4 border border-border bg-white/95 backdrop-blur-md animate-in slide-in-from-top-4 duration-300 select-none">
+      <div className="flex items-start gap-3.5">
+        {/* Avatar with Heart Ping */}
         <div className="relative flex-shrink-0">
-          <div className="w-12 h-12 rounded-full border-2 border-coy-dark overflow-hidden bg-coy-yellow shadow-pop-sm">
+          <div className="w-12 h-12 rounded-full overflow-hidden bg-accent-soft ring-2 ring-accent/30 shadow-xs">
             {notification.actorPhoto ? (
               <img
                 src={notification.actorPhoto}
@@ -30,46 +30,47 @@ export function NotificationToast({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center font-black text-coy-dark">
+              <div className="w-full h-full flex items-center justify-center font-bold text-accent text-sm">
                 {notification.actorName.charAt(0)}
               </div>
             )}
           </div>
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-coy-pink border border-coy-dark flex items-center justify-center">
-            <Heart className="w-3 h-3 fill-coy-dark text-coy-dark" />
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-accent flex items-center justify-center shadow-xs ring-2 ring-white">
+            <Heart className="w-3 h-3 fill-white text-white" />
           </div>
         </div>
 
-        {/* Text Details */}
+        {/* Text Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase text-coy-pink tracking-wider flex items-center gap-1">
-              <Sparkles className="w-3 h-3 fill-coy-pink" />
-              New Attraction
+            <span className="text-[11px] font-bold uppercase tracking-wider text-accent flex items-center gap-1">
+              <Sparkles className="w-3 h-3" />
+              <span>New Attraction</span>
             </span>
             <button
               onClick={onClose}
-              className="text-coy-muted hover:text-coy-dark p-0.5"
+              className="text-text-tertiary hover:text-text p-0.5 transition-colors"
+              aria-label="Close"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <p className="text-xs font-black text-coy-dark mt-0.5 leading-snug">
+          <p className="text-xs sm:text-sm font-bold text-text mt-0.5 leading-snug">
             {notification.actorName} liked your profile!
           </p>
-          <p className="text-[11px] font-medium text-coy-muted mt-0.5">
-            Like them back to match and start texting.
+          <p className="text-[11px] text-text-secondary mt-0.5">
+            Like them back to connect and start chatting.
           </p>
 
-          {/* Quick Action */}
+          {/* Quick Like Back CTA */}
           {onLikeBack && (
             <button
               onClick={() => {
                 onLikeBack(notification.actorId);
                 onClose();
               }}
-              className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-coy-yellow text-coy-dark border-2 border-coy-dark text-xs font-black shadow-pop-sm hover:scale-105 active:scale-95 transition-all"
+              className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full btn-primary text-xs font-bold shadow-xs hover:scale-105 active:scale-95 transition-all"
             >
               <span>Like Back to Match</span>
               <ArrowRight className="w-3 h-3 stroke-[2.5]" />

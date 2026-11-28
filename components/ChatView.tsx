@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Send, ArrowLeft, CheckCheck, Sparkles } from "lucide-react";
+import { Send, ArrowLeft, Check, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ChatMessage, UserProfile } from "@/lib/types";
 import { getPusherClient } from "@/lib/pusher/client";
+import { ProfileDetailModal } from "@/components/ProfileDetailModal";
 
 interface ChatViewProps {
   matchId: string;
@@ -17,9 +18,16 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [loading, setLoading] = useState(true);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Load real conversation history from DB
+  const icebreakers = [
+    "What's your favorite hidden spot in the city?",
+    "Coffee or dinner for our first date?",
+    "What kind of music have you had on repeat lately?",
+  ];
+
+  // Load chat history
   useEffect(() => {
     async function loadHistory() {
       try {
@@ -37,7 +45,7 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
     loadHistory();
   }, [matchId]);
 
-  // Pusher Realtime Subscription with proper deduplication & unbind
+  // Pusher realtime subscription
   useEffect(() => {
     const pusher = getPusherClient();
     if (!pusher) return;
@@ -47,27 +55,24 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
 
     const handleNewMessage = (data: ChatMessage) => {
       setMessages((prev) => {
-        // 1. Direct ID deduplication
-        if (prev.some((m) => m.id === data.id)) {
-          return prev;
-        }
+        if (prev.some((m) => m.id === data.id)) return prev;
 
-        // 2. Optimistic match: if this is our own message and we have an identical pending message
         const pendingIndex = prev.findIndex(
           (m) =>
             m.senderId === data.senderId &&
             m.content === data.content &&
-            (m.id === data.id || Math.abs(new Date(m.createdAt).getTime() - new Date(data.createdAt).getTime()) < 5000)
+            (m.id === data.id ||
+              Math.abs(
+                new Date(m.createdAt).getTime() - new Date(data.createdAt).getTime()
+              ) < 5000)
         );
 
         if (pendingIndex !== -1) {
-          // Replace optimistic placeholder with real confirmed message
           const updated = [...prev];
           updated[pendingIndex] = data;
           return updated;
         }
 
-        // 3. New message from match partner: append to thread
         return [...prev, data];
       });
     };
@@ -80,30 +85,27 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
     };
   }, [matchId, user?.uid]);
 
-  // Auto-scroll on message
+  // Scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputText.trim() || !user) return;
+  const handleSendMessage = async (textToSend?: string) => {
+    const content = (textToSend || inputText).trim();
+    if (!content || !user) return;
 
-    const messageText = inputText.trim();
-    // Unique client-side ID with timestamp and entropy
     const clientMsgId = `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
     const outgoing: ChatMessage = {
       id: clientMsgId,
       matchId,
       senderId: user.uid,
-      content: messageText,
+      content,
       createdAt: new Date().toISOString(),
     };
 
-    // Optimistic UI update
     setMessages((prev) => [...prev, outgoing]);
-    setInputText("");
+    if (!textToSend) setInputText("");
 
     try {
       const res = await fetch("/api/messages", {
@@ -113,14 +115,13 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
           id: clientMsgId,
           matchId,
           senderId: user.uid,
-          content: messageText,
+          content,
         }),
       });
 
       if (res.ok) {
         const data = await res.json();
         if (data.message) {
-          // Reconcile optimistic message with confirmed server message ID
           setMessages((prev) =>
             prev.map((m) => (m.id === clientMsgId ? data.message : m))
           );
@@ -132,20 +133,25 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-120px)] max-h-[720px] w-full max-w-lg mx-auto bg-white rounded-3xl border-3 border-coy-dark shadow-pop-xl overflow-hidden select-none">
+    <div className="flex flex-col h-[calc(100dvh-130px)] max-h-[760px] w-full max-w-xl mx-auto card shadow-xl overflow-hidden select-none border border-border/80">
       {/* Chat Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b-2 border-coy-dark bg-[#F6F4FA]">
+      <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-border/80 bg-white/95 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="w-9 h-9 rounded-full border-2 border-coy-dark bg-white flex items-center justify-center hover:bg-coy-yellow transition-all shadow-pop-sm"
+            className="w-9 h-9 rounded-full bg-surface-muted hover:bg-border/60 flex items-center justify-center text-text-secondary hover:text-text transition-all"
+            aria-label="Back"
           >
-            <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+            <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
           </button>
 
-          {/* Matched Avatar & Status */}
-          <div className="relative">
-            <div className="w-10 h-10 rounded-full border-2 border-coy-dark overflow-hidden bg-coy-yellow shadow-pop-sm">
+          {/* User Avatar with Status */}
+          <div
+            onClick={() => setShowProfileModal(true)}
+            className="relative cursor-pointer hover:opacity-85 transition-opacity"
+            title={`View ${matchedProfile.name}'s profile`}
+          >
+            <div className="w-10 h-10 rounded-full overflow-hidden bg-accent-soft ring-2 ring-accent/20">
               {matchedProfile.photos?.[0] ? (
                 <img
                   src={matchedProfile.photos[0]}
@@ -153,57 +159,59 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center font-black text-coy-dark">
+                <div className="w-full h-full flex items-center justify-center font-bold text-accent text-sm">
                   {matchedProfile.name.charAt(0)}
                 </div>
               )}
             </div>
-            <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-coy-mint border border-coy-dark" />
+            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white shadow-xs" />
           </div>
 
-          <div>
-            <h3 className="font-extrabold text-sm text-coy-dark flex items-center gap-1.5">
+          <div
+            onClick={() => setShowProfileModal(true)}
+            className="cursor-pointer hover:opacity-85 transition-opacity"
+            title={`View ${matchedProfile.name}'s profile`}
+          >
+            <h3 className="font-bold text-sm text-text font-display flex items-center gap-1.5">
               <span>{matchedProfile.name}</span>
-              <span className="badge-sticker bg-coy-mint text-[#0E8F48] text-[9px] py-0 px-1.5">
-                Matched
-              </span>
             </h3>
-            <p className="text-[11px] font-semibold text-coy-muted">
-              {matchedProfile.profession || matchedProfile.address || "Online"}
+            <p className="text-[11px] text-text-secondary truncate max-w-[150px] sm:max-w-[200px]">
+              {matchedProfile.profession || matchedProfile.address || "Active now"}
             </p>
           </div>
         </div>
-
-        {/* WhatsApp Quick Jump */}
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(
-            `Hey ${matchedProfile.name}! Continuing our chat from Sparks 😊`
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="badge-sticker bg-[#25D366] text-white hover:scale-105 transition-transform"
-        >
-          <span>WhatsApp</span>
-        </a>
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F6F4FA]">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#FAF9F6]">
         {/* Match Announcement Header */}
-        <div className="text-center py-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE4EF] border border-coy-dark text-[11px] font-black text-coy-dark shadow-pop-sm">
-            <Sparkles className="w-3.5 h-3.5 text-coy-pink fill-coy-pink" />
-            <span>You matched with {matchedProfile.name}!</span>
-          </div>
+        <div className="text-center py-3">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-accent-soft text-accent text-xs font-bold border border-accent/20 shadow-xs">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>You matched with {matchedProfile.name}</span>
+          </span>
         </div>
 
         {loading ? (
-          <div className="py-8 text-center text-xs font-bold text-coy-muted">
-            Loading conversation...
+          <div className="py-12 text-center text-xs font-bold text-text-tertiary">
+            Loading your conversation...
           </div>
         ) : messages.length === 0 ? (
-          <div className="py-12 text-center text-xs font-medium text-coy-muted max-w-xs mx-auto">
-            No messages sent yet. Break the ice and say hello!
+          <div className="py-8 text-center max-w-sm mx-auto">
+            <p className="text-xs text-text-secondary mb-4">
+              Break the ice! Pick a conversation starter:
+            </p>
+            <div className="flex flex-col gap-2">
+              {icebreakers.map((ib) => (
+                <button
+                  key={ib}
+                  onClick={() => handleSendMessage(ib)}
+                  className="p-3 text-xs font-medium text-left bg-white hover:bg-accent-soft hover:text-accent rounded-xl border border-border/80 shadow-xs transition-all"
+                >
+                  &ldquo;{ib}&rdquo;
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           messages.map((msg) => {
@@ -219,17 +227,17 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
                 className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold border-2 border-coy-dark shadow-pop-sm leading-relaxed ${
+                  className={`max-w-[78%] px-4 py-2.5 text-xs sm:text-sm font-medium leading-relaxed rounded-2xl ${
                     isMe
-                      ? "bg-coy-pink text-coy-dark rounded-br-none"
-                      : "bg-white text-coy-dark rounded-bl-none"
+                      ? "bg-gradient-to-r from-[#FF385C] to-[#E11D48] text-white rounded-br-xs shadow-xs"
+                      : "bg-white border border-border/80 text-text rounded-bl-xs shadow-xs"
                   }`}
                 >
                   {msg.content}
                 </div>
-                <div className="flex items-center gap-1 mt-1 text-[10px] font-bold text-coy-muted px-1">
+                <div className="flex items-center gap-1 mt-1 text-[10px] text-text-tertiary px-1">
                   <span>{time}</span>
-                  {isMe && <CheckCheck className="w-3 h-3 text-[#0E8F48]" />}
+                  {isMe && <Check className="w-3 h-3 text-emerald-500" />}
                 </div>
               </div>
             );
@@ -238,26 +246,39 @@ export function ChatView({ matchId, matchedProfile, onBack }: ChatViewProps) {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Composer Input Bar */}
+      {/* Message Composer */}
       <form
-        onSubmit={handleSendMessage}
-        className="p-3 border-t-2 border-coy-dark bg-white flex items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void handleSendMessage();
+        }}
+        className="p-3 sm:p-4 border-t border-border/80 bg-white flex items-center gap-2.5"
       >
         <input
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder={`Message ${matchedProfile.name}...`}
-          className="flex-1 px-4 py-2.5 rounded-full border-2 border-coy-dark bg-[#F6F4FA] font-bold text-xs sm:text-sm text-coy-dark placeholder-coy-muted focus:bg-white focus:outline-none focus:ring-2 focus:ring-coy-pink shadow-pop-sm"
+          className="flex-1 px-4 py-2.5 text-xs sm:text-sm font-medium bg-surface-muted/60 rounded-full border border-transparent focus:border-accent focus:bg-white focus:outline-none transition-all placeholder:text-text-tertiary"
         />
         <button
           type="submit"
           disabled={!inputText.trim()}
-          className="btn-coy w-10 h-10 p-0 rounded-full bg-coy-pink text-coy-dark border-2 border-coy-dark shadow-pop flex items-center justify-center disabled:opacity-50"
+          className="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 transition-all shadow-sm"
+          aria-label="Send"
         >
           <Send className="w-4 h-4 stroke-[2.5]" />
         </button>
       </form>
+
+      {showProfileModal && (
+        <ProfileDetailModal
+          profile={matchedProfile}
+          onClose={() => setShowProfileModal(false)}
+          onLike={() => {}}
+          onMessage={() => setShowProfileModal(false)}
+        />
+      )}
     </div>
   );
 }

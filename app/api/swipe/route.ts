@@ -108,3 +108,64 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const userId = searchParams.get("userId");
+
+    if (!userId) {
+      return NextResponse.json({ error: "Missing userId" }, { status: 400 });
+    }
+
+    try {
+      const [sentSwipes, receivedSwipes] = await Promise.all([
+        prisma.swipe.findMany({
+          where: { swiperId: userId, type: "LIKE" },
+          orderBy: { createdAt: "desc" },
+          include: {
+            target: {
+              include: { profile: true },
+            },
+          },
+        }),
+        prisma.swipe.findMany({
+          where: { targetId: userId, type: "LIKE" },
+          orderBy: { createdAt: "desc" },
+          include: {
+            swiper: {
+              include: { profile: true },
+            },
+          },
+        }),
+      ]);
+
+      const sentLikes = sentSwipes
+        .filter((s: any) => s.target?.profile)
+        .map((s: any) => ({
+          id: s.id,
+          createdAt: s.createdAt.toISOString(),
+          profile: s.target.profile,
+        }));
+
+      const receivedLikes = receivedSwipes
+        .filter((s: any) => s.swiper?.profile)
+        .map((s: any) => ({
+          id: s.id,
+          createdAt: s.createdAt.toISOString(),
+          profile: s.swiper.profile,
+        }));
+
+      return NextResponse.json({ sentLikes, receivedLikes });
+    } catch (dbErr) {
+      console.warn("Prisma GET /api/swipe error:", dbErr);
+      return NextResponse.json({ sentLikes: [], receivedLikes: [] });
+    }
+  } catch (error: any) {
+    if (error?.digest === "NEXT_PRERENDER_INTERRUPTED") {
+      throw error;
+    }
+    console.error("GET /api/swipe error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}

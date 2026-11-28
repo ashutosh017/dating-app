@@ -1,0 +1,3 @@
+so currently the app is based on getcoy design skill. I want to completely change the app's design, theme, color, look, everything and want something completely new. I want you to use the stageshow skill to completely revamp it and give it more modern design, minimal looking, easy to run.
+
+one feature that I want to remove swiping feature, instead, when user comes on the screen after login, he or she should see all the suggestions on her screen in a grid view, when he or she clicks on the profile, they should be able to view the profile, and below there they should get like and chat option that they can use to send likes or message them directly.

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Check, Sparkles, Plus } from "lucide-react";
+import { X, Check, Plus, Sparkles, MapPin, Camera, User, Heart } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const INTEREST_CATEGORIES = [
@@ -105,21 +105,22 @@ const INTERESTED_IN_OPTIONS = [
 interface OnboardingModalProps {
   isOpen: boolean;
   onComplete: () => void;
+  onClose?: () => void;
 }
 
-export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
+export function OnboardingModal({ isOpen, onComplete, onClose }: OnboardingModalProps) {
   const { profile, updateProfile, user } = useAuth();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Form State: nothing selected by default for preference
+  // Form State
   const [name, setName] = useState(profile?.name || user?.displayName || "");
   const [age, setAge] = useState(profile?.age ? String(profile.age) : "");
   const [gender, setGender] = useState(profile?.gender || "");
   const [sexualOrientation, setSexualOrientation] = useState(profile?.sexualOrientation || "");
   const [interestedIn, setInterestedIn] = useState<string[]>(profile?.interestedIn || []);
-  
+
   const [address, setAddress] = useState(profile?.address || "");
   const [education, setEducation] = useState(profile?.education || "");
   const [profession, setProfession] = useState(profile?.profession || "");
@@ -230,7 +231,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
         bio: bio.trim(),
         photos: photos.slice(0, 3),
         interests: selectedInterests,
-        verified: false, // Default is unverified
+        verified: false,
       });
       onComplete();
     } catch (err) {
@@ -242,49 +243,62 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#15121D]/80 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-xl bg-white rounded-3xl border-3 border-coy-dark shadow-pop-xl p-6 sm:p-8 my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl card p-6 sm:p-8 my-6 bg-white border border-border shadow-2xl">
         {/* Step Indicator Header */}
-        <div className="flex items-center justify-between border-b-2 border-coy-line pb-4 mb-6">
+        <div className="flex items-center justify-between border-b border-border/80 pb-4 mb-6">
           <div>
-            <span className="text-xs font-black text-coy-pink uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-accent uppercase tracking-wider">
               Step {step} of 4
             </span>
-            <h2 className="text-2xl font-extrabold text-coy-dark tracking-tight">
-              {step === 1 && "Create Your Profile"}
+            <h2 className="text-xl sm:text-2xl font-bold font-display text-text tracking-tight mt-0.5">
+              {step === 1 && "Create Your Dating Card"}
               {step === 2 && "Location & Background"}
-              {step === 3 && "Photos (Max 3)"}
-              {step === 4 && "Passions & Interests"}
+              {step === 3 && "Photos (Upload 1 to 3)"}
+              {step === 4 && "Passions & Chemistry"}
             </h2>
           </div>
-          <div className="flex gap-1.5">
-            {[1, 2, 3, 4].map((s) => (
-              <div
-                key={s}
-                className={`w-3.5 h-3.5 rounded-full border-2 border-coy-dark transition-all ${
-                  s === step
-                    ? "bg-coy-pink shadow-pop-sm scale-110"
-                    : s < step
-                    ? "bg-coy-mint"
-                    : "bg-[#F6F4FA]"
-                }`}
-              />
-            ))}
+
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 3, 4].map((s) => (
+                <div
+                  key={s}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    s === step
+                      ? "w-7 bg-accent"
+                      : s < step
+                      ? "w-2.5 bg-emerald-500"
+                      : "w-2.5 bg-surface-muted"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose || onComplete}
+              className="w-8 h-8 rounded-full bg-surface-muted hover:bg-surface-hover text-text-secondary hover:text-text flex items-center justify-center transition-all ml-1 hover:scale-105 active:scale-95"
+              aria-label="Close"
+              title="Close"
+            >
+              <X className="w-4 h-4 stroke-[2.5]" />
+            </button>
           </div>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-red-50 border-2 border-coy-danger text-coy-danger text-xs font-bold shadow-pop-sm">
+          <div className="mb-4 p-3 rounded-xl bg-danger-soft border border-danger/20 text-danger text-xs font-semibold">
             {error}
           </div>
         )}
 
-        {/* STEP 1: Basics */}
+        {/* STEP 1: Basic Bio */}
         {step === 1 && (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
               <div className="col-span-2">
-                <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1">
+                <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
                   First Name *
                 </label>
                 <input
@@ -292,12 +306,13 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your first name"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-coy-dark bg-[#F6F4FA] font-bold text-coy-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-coy-pink shadow-pop-sm"
+                  className="input"
                   required
                 />
               </div>
+
               <div>
-                <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1">
+                <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
                   Age *
                 </label>
                 <input
@@ -306,8 +321,8 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                   max="99"
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
-                  placeholder="22"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-coy-dark bg-[#F6F4FA] font-bold text-coy-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-coy-pink shadow-pop-sm"
+                  placeholder="24"
+                  className="input"
                   required
                 />
               </div>
@@ -315,7 +330,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
 
             {/* Gender */}
             <div>
-              <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1.5">
+              <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
                 I identify as *
               </label>
               <div className="flex flex-wrap gap-2">
@@ -324,10 +339,10 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     key={g.value}
                     type="button"
                     onClick={() => setGender(g.value)}
-                    className={`px-4 py-2 rounded-full font-bold text-xs border-2 border-coy-dark transition-all ${
+                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
                       gender === g.value
-                        ? "bg-coy-pink text-coy-dark shadow-pop"
-                        : "bg-white text-coy-muted hover:text-coy-dark shadow-pop-sm"
+                        ? "bg-text text-white shadow-xs"
+                        : "bg-surface-muted text-text-secondary hover:text-text hover:bg-border/60"
                     }`}
                   >
                     {g.label}
@@ -338,8 +353,8 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
 
             {/* Sexual Orientation */}
             <div>
-              <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1.5">
-                Sexual Orientation *
+              <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
+                Orientation *
               </label>
               <div className="flex flex-wrap gap-2">
                 {ORIENTATIONS.map((o) => (
@@ -347,10 +362,10 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                     key={o.value}
                     type="button"
                     onClick={() => setSexualOrientation(o.value)}
-                    className={`px-4 py-2 rounded-full font-bold text-xs border-2 border-coy-dark transition-all ${
+                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
                       sexualOrientation === o.value
-                        ? "bg-coy-yellow text-coy-dark shadow-pop"
-                        : "bg-white text-coy-muted hover:text-coy-dark shadow-pop-sm"
+                        ? "bg-accent text-white shadow-xs"
+                        : "bg-surface-muted text-text-secondary hover:text-text hover:bg-border/60"
                     }`}
                   >
                     {o.label}
@@ -359,10 +374,10 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               </div>
             </div>
 
-            {/* Interested In: NOT selected by default */}
+            {/* Interested In: Preference */}
             <div>
-              <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1.5">
-                Show Me (Preference) *
+              <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
+                Show Me (Who do you want to meet?) *
               </label>
               <div className="flex flex-wrap gap-2">
                 {INTERESTED_IN_OPTIONS.map((opt) => {
@@ -372,10 +387,10 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                       key={opt.value}
                       type="button"
                       onClick={() => handleInterestedInToggle(opt.value)}
-                      className={`px-4 py-2 rounded-full font-bold text-xs border-2 border-coy-dark transition-all flex items-center gap-1.5 ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
                         isSelected
-                          ? "bg-coy-mint text-[#0E8F48] shadow-pop"
-                          : "bg-white text-coy-muted hover:text-coy-dark shadow-pop-sm"
+                          ? "bg-emerald-600 text-white shadow-xs"
+                          : "bg-surface-muted text-text-secondary hover:text-text hover:bg-border/60"
                       }`}
                     >
                       {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -384,95 +399,94 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                   );
                 })}
               </div>
-              {interestedIn.length === 0 && (
-                <p className="text-[11px] font-semibold text-coy-muted mt-1.5">
-                  Select who you would like to discover.
-                </p>
-              )}
             </div>
           </div>
         )}
 
-        {/* STEP 2: Life, Career & Location */}
+        {/* STEP 2: Location, Career & Education */}
         {step === 2 && (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1">
-                Your City or Neighborhood *
+              <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
+                City or Neighborhood *
               </label>
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="e.g. Brooklyn, NY"
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-coy-dark bg-[#F6F4FA] font-bold text-coy-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-coy-pink shadow-pop-sm"
+                placeholder="e.g. Bandra, Mumbai or Brooklyn, NY"
+                className="input"
                 required
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1">
+                <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
                   Profession / Role
                 </label>
                 <input
                   type="text"
                   value={profession}
                   onChange={(e) => setProfession(e.target.value)}
-                  placeholder="e.g. Architect"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-coy-dark bg-[#F6F4FA] font-bold text-coy-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-coy-pink shadow-pop-sm"
+                  placeholder="e.g. Brand Designer"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1">
-                  Company / Organization
+                <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
+                  Company
                 </label>
                 <input
                   type="text"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  placeholder="e.g. Studio"
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-coy-dark bg-[#F6F4FA] font-bold text-coy-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-coy-pink shadow-pop-sm"
+                  placeholder="e.g. Studio Bloom"
+                  className="input"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1">
+              <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
                 College / Education
               </label>
               <input
                 type="text"
                 value={education}
                 onChange={(e) => setEducation(e.target.value)}
-                placeholder="e.g. University"
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-coy-dark bg-[#F6F4FA] font-bold text-coy-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-coy-pink shadow-pop-sm"
+                placeholder="e.g. University of Delhi"
+                className="input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-coy-dark uppercase mb-1">
-                Your Bio
+              <label className="block text-xs font-bold text-text-secondary uppercase mb-1.5">
+                Bio (Tell your story)
               </label>
               <textarea
                 rows={3}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                placeholder="Write a few lines about what you love and what you're looking for..."
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-coy-dark bg-[#F6F4FA] font-semibold text-coy-dark focus:bg-white focus:outline-none focus:ring-2 focus:ring-coy-pink shadow-pop-sm"
+                placeholder="A couple sentences about your passions, vibe, and what makes you smile..."
+                className="input resize-none"
               />
             </div>
           </div>
         )}
 
-        {/* STEP 3: Photos (Max 3) */}
+        {/* STEP 3: Photos (1 to 3) */}
         {step === 3 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-extrabold text-coy-dark uppercase">
-                Profile Photos (Upload 1 to 3 photos) *
+              <label className="block text-xs font-bold text-text-secondary uppercase">
+                Photos (1 to 3 photos) *
               </label>
-              <span className={`text-xs font-bold ${photos.length === 3 ? "text-coy-pink font-black" : "text-coy-muted"}`}>
+              <span
+                className={`text-xs font-bold ${
+                  photos.length === 3 ? "text-accent font-black" : "text-text-secondary"
+                }`}
+              >
                 {photos.length} / 3 photos
               </span>
             </div>
@@ -481,35 +495,36 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               {photos.map((url, idx) => (
                 <div
                   key={idx}
-                  className="relative aspect-[3/4] rounded-2xl border-2 border-coy-dark overflow-hidden shadow-pop-sm group bg-[#F6F4FA]"
+                  className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-surface-muted border border-border shadow-xs group"
                 >
                   <img src={url} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
                   <button
                     onClick={() => removePhoto(idx)}
-                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white border border-coy-dark flex items-center justify-center text-coy-dark opacity-0 group-hover:opacity-100 transition-opacity hover:bg-coy-pink shadow-pop-sm"
+                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/90 shadow-xs"
+                    aria-label="Remove photo"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                   {idx === 0 && (
-                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-coy-yellow border border-coy-dark text-[10px] font-black text-coy-dark shadow-pop-sm">
-                      Main
+                    <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-sm text-[10px] font-bold text-accent shadow-xs">
+                      Main Photo
                     </div>
                   )}
                 </div>
               ))}
 
-              {/* Upload Card: Disabled if 3 photos already uploaded */}
+              {/* Upload Card */}
               {photos.length < 3 && (
-                <label className="aspect-[3/4] rounded-2xl border-2 border-dashed border-coy-dark bg-[#F6F4FA] flex flex-col items-center justify-center cursor-pointer hover:bg-white hover:border-coy-pink transition-all shadow-pop-sm">
-                  <div className="w-10 h-10 rounded-full bg-white border-2 border-coy-dark flex items-center justify-center text-coy-dark shadow-pop-sm mb-1.5">
+                <label className="aspect-[3/4] rounded-2xl border-2 border-dashed border-border hover:border-accent bg-surface-muted/60 hover:bg-accent-soft/30 flex flex-col items-center justify-center cursor-pointer transition-all">
+                  <div className="w-10 h-10 rounded-full bg-white shadow-xs flex items-center justify-center text-accent mb-2">
                     {loading ? (
-                      <span className="w-4 h-4 border-2 border-coy-dark border-t-transparent rounded-full animate-spin" />
+                      <span className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <Plus className="w-5 h-5 stroke-[2.5]" />
                     )}
                   </div>
-                  <span className="text-[11px] font-bold text-coy-dark">
-                    {loading ? "Uploading..." : "Upload Photo"}
+                  <span className="text-xs font-bold text-text">
+                    {loading ? "Uploading..." : "Add Photo"}
                   </span>
                   <input
                     type="file"
@@ -521,39 +536,39 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                 </label>
               )}
             </div>
-            <p className="text-[11px] font-medium text-coy-muted">
-              You can upload up to 3 pictures for your profile card.
+            <p className="text-[11px] text-text-secondary">
+              Upload clear, authentic portraits. First photo will be your main card cover.
             </p>
           </div>
         )}
 
-        {/* STEP 4: Broadened Passions & Sticker Badges */}
+        {/* STEP 4: Broadened Passions */}
         {step === 4 && (
           <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-extrabold text-coy-dark uppercase">
-                  Select Your Passions & Hobbies
+                <label className="block text-xs font-bold text-text-secondary uppercase">
+                  Select Passions &amp; Interests
                 </label>
-                <span className="text-xs font-bold text-coy-pink">
+                <span className="text-xs font-bold text-accent">
                   {selectedInterests.length} / 7 selected
                 </span>
               </div>
-              <p className="text-xs text-coy-muted font-medium mb-3">
-                Choose up to 7 passions across different categories.
+              <p className="text-xs text-text-secondary mb-3">
+                Choose up to 7 passions that describe your lifestyle.
               </p>
 
-              {/* Category Pills Navigation */}
+              {/* Category Pills */}
               <div className="flex gap-1.5 overflow-x-auto pb-2 mb-3 scrollbar-none">
                 {INTEREST_CATEGORIES.map((cat, idx) => (
                   <button
                     key={cat.category}
                     type="button"
                     onClick={() => setActiveCategoryTab(idx)}
-                    className={`px-3 py-1 rounded-full text-xs font-extrabold border-2 border-coy-dark whitespace-nowrap transition-all ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                       activeCategoryTab === idx
-                        ? "bg-coy-pink text-coy-dark shadow-pop-sm"
-                        : "bg-white text-coy-muted hover:text-coy-dark"
+                        ? "bg-text text-white shadow-xs"
+                        : "bg-surface-muted text-text-secondary hover:text-text hover:bg-border/60"
                     }`}
                   >
                     {cat.category}
@@ -570,16 +585,16 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                       key={interest}
                       type="button"
                       onClick={() => handleInterestToggle(interest)}
-                      className={`badge-sticker transition-all ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
                         isSelected
-                          ? "bg-coy-yellow text-coy-dark scale-105"
-                          : "bg-white text-coy-muted hover:text-coy-dark"
+                          ? "bg-accent text-white shadow-xs scale-105"
+                          : "bg-surface-muted text-text-secondary hover:text-text hover:bg-border/60"
                       }`}
                     >
                       {isSelected ? (
-                        <Check className="w-3.5 h-3.5 stroke-[3] text-coy-dark" />
+                        <Check className="w-3.5 h-3.5 stroke-[3] text-white" />
                       ) : (
-                        <Sparkles className="w-3 h-3 text-coy-muted" />
+                        <Sparkles className="w-3 h-3 text-text-tertiary" />
                       )}
                       <span>{interest}</span>
                     </button>
@@ -591,7 +606,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
         )}
 
         {/* Navigation CTAs */}
-        <div className="flex items-center justify-between border-t-2 border-coy-line pt-4 mt-6">
+        <div className="flex items-center justify-between border-t border-border/80 pt-4 mt-6">
           {step > 1 ? (
             <button
               type="button"
@@ -599,7 +614,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                 setError(null);
                 setStep((s) => (s - 1) as 1 | 2 | 3 | 4);
               }}
-              className="btn-coy btn-coy-white px-5 py-2.5 text-xs font-extrabold border-2 border-coy-dark shadow-pop-sm"
+              className="btn btn-secondary px-5 py-2.5 text-xs font-bold"
             >
               Back
             </button>
@@ -612,7 +627,7 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               type="button"
               onClick={() => {
                 if (step === 1 && !canContinueStep1) {
-                  setError("Please fill in your name, age, gender, orientation, and preference.");
+                  setError("Please enter your name, age, gender, orientation, and preference.");
                   return;
                 }
                 if (step === 2 && !canContinueStep2) {
@@ -620,13 +635,13 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
                   return;
                 }
                 if (step === 3 && !canContinueStep3) {
-                  setError("Please upload at least 1 photo (up to 3).");
+                  setError("Please upload at least 1 photo.");
                   return;
                 }
                 setError(null);
                 setStep((s) => (s + 1) as 1 | 2 | 3 | 4);
               }}
-              className="btn-coy px-6 py-2.5 text-xs font-extrabold bg-coy-pink text-coy-dark border-2 border-coy-dark shadow-pop"
+              className="btn btn-primary px-6 py-2.5 text-xs font-bold"
             >
               Continue
             </button>
@@ -635,9 +650,9 @@ export function OnboardingModal({ isOpen, onComplete }: OnboardingModalProps) {
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="btn-coy px-7 py-2.5 text-xs font-extrabold bg-coy-mint text-[#0E8F48] border-2 border-coy-dark shadow-pop flex items-center gap-2"
+              className="btn btn-primary px-7 py-2.5 text-xs font-bold flex items-center gap-2"
             >
-              <span>{loading ? "Saving..." : "Save Profile"}</span>
+              <span>{loading ? "Saving Card..." : "Save Profile"}</span>
             </button>
           )}
         </div>

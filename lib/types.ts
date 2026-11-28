@@ -55,3 +55,9 @@ export interface LikeNotification {
   read: boolean;
   matchId?: string;
 }
+
+export interface LikeItem {
+  id: string;
+  createdAt: string;
+  profile: UserProfile;
+}

@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (data.profile) {
           setProfile(data.profile);
           if (typeof window !== "undefined") {
-            localStorage.setItem("sparks_profile", JSON.stringify(data.profile));
+            localStorage.setItem("titanic_profile", JSON.stringify(data.profile));
           }
         }
       }
@@ -58,8 +58,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     Promise.resolve().then(() => {
       if (!isMounted) return;
       try {
-        const savedUser = localStorage.getItem("sparks_user");
-        const savedProfile = localStorage.getItem("sparks_profile");
+        const savedUser = localStorage.getItem("titanic_user") || localStorage.getItem("sparks_user");
+        const savedProfile = localStorage.getItem("titanic_profile") || localStorage.getItem("sparks_profile");
         if (savedUser) {
           setUser(JSON.parse(savedUser));
         }
@@ -88,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           };
           setUser(authUser);
           if (typeof window !== "undefined") {
-            localStorage.setItem("sparks_user", JSON.stringify(authUser));
+            localStorage.setItem("titanic_user", JSON.stringify(authUser));
           }
           fetchProfileForUser(sessionUser.id);
         } else {
@@ -96,6 +96,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(null);
           setProfile(null);
           if (typeof window !== "undefined") {
+            localStorage.removeItem("titanic_user");
+            localStorage.removeItem("titanic_profile");
             localStorage.removeItem("sparks_user");
             localStorage.removeItem("sparks_profile");
           }
@@ -155,7 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     setProfile(updated);
     if (typeof window !== "undefined") {
-      localStorage.setItem("sparks_profile", JSON.stringify(updated));
+      localStorage.setItem("titanic_profile", JSON.stringify(updated));
     }
 
     try {
@@ -178,6 +180,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setProfile(null);
     if (typeof window !== "undefined") {
+      localStorage.removeItem("titanic_user");
+      localStorage.removeItem("titanic_profile");
       localStorage.removeItem("sparks_user");
       localStorage.removeItem("sparks_profile");
     }

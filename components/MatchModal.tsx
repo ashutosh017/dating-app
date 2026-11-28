@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
-import { Heart, MessageCircle, Sparkles, Send, X } from "lucide-react";
+import { Heart, MessageCircle, Send, X, Sparkles } from "lucide-react";
 import { UserProfile } from "@/lib/types";
 
 interface MatchModalProps {
@@ -22,14 +22,17 @@ export function MatchModal({
   matchId = "match_1",
   onOpenChat,
 }: MatchModalProps) {
+  const [quickMsg, setQuickMsg] = useState("");
+  const [sending, setSending] = useState(false);
+
   useEffect(() => {
     if (isOpen) {
-      // Fire brand-colored confetti
+      // Fire celebratory confetti
       confetti({
-        particleCount: 80,
-        spread: 70,
+        particleCount: 90,
+        spread: 80,
         origin: { y: 0.6 },
-        colors: ["#FF3D81", "#FFE45C", "#CBF4E0", "#E7E0FF"],
+        colors: ["#FF385C", "#E11D48", "#7C3AED", "#10B981", "#F59E0B"],
       });
     }
   }, [isOpen]);
@@ -39,87 +42,127 @@ export function MatchModal({
   const currentPhoto = currentUserProfile?.photos?.[0];
   const matchedPhoto = matchedProfile.photos?.[0];
 
+  const handleSendQuickMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickMsg.trim()) return;
+
+    setSending(true);
+    try {
+      if (currentUserProfile?.userId) {
+        await fetch("/api/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            matchId,
+            senderId: currentUserProfile.userId,
+            content: quickMsg.trim(),
+          }),
+        });
+      }
+      onOpenChat(matchId);
+      onClose();
+    } catch (err) {
+      console.error("Quick message error:", err);
+      onOpenChat(matchId);
+      onClose();
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#15121D]/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white rounded-3xl border-3 border-coy-dark shadow-pop-xl p-6 sm:p-8 text-center select-none">
-        {/* Close */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-md card p-6 sm:p-8 text-center select-none shadow-2xl border border-white/20 bg-white">
+        {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full border-2 border-coy-dark bg-[#F6F4FA] flex items-center justify-center text-coy-dark hover:bg-white shadow-pop-sm"
+          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-muted hover:bg-border text-text-secondary flex items-center justify-center transition-all shadow-xs"
+          aria-label="Close"
         >
           <X className="w-4 h-4 stroke-[2.5]" />
         </button>
 
         {/* Header Badge */}
-        <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-coy-yellow border-2 border-coy-dark font-black text-xs shadow-pop-sm mb-4 -rotate-2">
-          <Sparkles className="w-4 h-4 text-coy-dark fill-coy-dark" />
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-accent-soft text-accent text-xs font-bold border border-accent/20 mb-4 shadow-xs">
+          <Sparkles className="w-3.5 h-3.5" />
           <span>MUTUAL ATTRACTION</span>
         </div>
 
-        <h2 className="text-4xl font-black text-coy-dark tracking-tight mb-2">
-          It's a Match!
+        <h2 className="text-3xl sm:text-4xl font-black font-display text-text tracking-tight mb-1">
+          It&apos;s a Match!
         </h2>
-        <p className="text-sm font-semibold text-coy-muted mb-8">
-          You and <span className="text-coy-dark font-extrabold">{matchedProfile.name}</span> liked each other.
+        <p className="text-xs sm:text-sm font-medium text-text-secondary mb-7">
+          You and <span className="text-text font-bold">{matchedProfile.name}</span> liked each other.
         </p>
 
-        {/* Overlapping Avatar Circles */}
+        {/* Interlocking Avatar Circles with Glowing Rings */}
         <div className="relative flex items-center justify-center mb-8 h-28">
-          <div className="w-24 h-24 rounded-full border-3 border-coy-dark shadow-pop-md overflow-hidden bg-coy-yellow absolute left-1/2 -translate-x-16 z-10 rotate-[-6deg] flex items-center justify-center font-black text-2xl text-coy-dark">
-            {currentPhoto ? (
-              <img src={currentPhoto} alt="You" className="w-full h-full object-cover" />
-            ) : (
-              <span>{currentUserProfile?.name?.charAt(0) || "U"}</span>
-            )}
+          {/* User 1 Photo */}
+          <div className="w-22 h-22 rounded-full p-1 bg-gradient-to-tr from-[#FF385C] to-[#E11D48] shadow-glow absolute left-1/2 -translate-x-16 z-10 -rotate-6 transition-transform">
+            <div className="w-full h-full rounded-full overflow-hidden bg-surface-muted ring-3 ring-white flex items-center justify-center font-bold text-2xl text-accent">
+              {currentPhoto ? (
+                <img src={currentPhoto} alt="You" className="w-full h-full object-cover" />
+              ) : (
+                <span>{currentUserProfile?.name?.charAt(0) || "U"}</span>
+              )}
+            </div>
           </div>
 
-          <div className="w-24 h-24 rounded-full border-3 border-coy-dark shadow-pop-md overflow-hidden bg-coy-mint absolute left-1/2 -translate-x-4 z-20 rotate-[6deg] flex items-center justify-center font-black text-2xl text-coy-dark">
-            {matchedPhoto ? (
-              <img src={matchedPhoto} alt={matchedProfile.name} className="w-full h-full object-cover" />
-            ) : (
-              <span>{matchedProfile.name.charAt(0)}</span>
-            )}
+          {/* User 2 Photo */}
+          <div className="w-22 h-22 rounded-full p-1 bg-gradient-to-tr from-[#7C3AED] to-[#FF385C] shadow-glow absolute left-1/2 -translate-x-2 z-20 rotate-6 transition-transform">
+            <div className="w-full h-full rounded-full overflow-hidden bg-surface-muted ring-3 ring-white flex items-center justify-center font-bold text-2xl text-accent">
+              {matchedPhoto ? (
+                <img src={matchedPhoto} alt={matchedProfile.name} className="w-full h-full object-cover" />
+              ) : (
+                <span>{matchedProfile.name.charAt(0)}</span>
+              )}
+            </div>
           </div>
 
-          {/* Floating Heart Sticker */}
-          <div className="absolute left-1/2 -translate-x-1/2 bottom-0 z-30 w-10 h-10 rounded-full bg-coy-pink border-2 border-coy-dark shadow-pop-sm flex items-center justify-center">
-            <Heart className="w-5 h-5 fill-coy-dark text-coy-dark" />
+          {/* Floating Central Heart */}
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-0 z-30 w-9 h-9 rounded-full bg-accent flex items-center justify-center shadow-lg ring-3 ring-white">
+            <Heart className="w-4 h-4 fill-white text-white" />
           </div>
         </div>
 
+        {/* Quick Icebreaker Input */}
+        <form onSubmit={handleSendQuickMessage} className="mb-4">
+          <div className="flex items-center gap-2 p-1.5 rounded-full bg-surface-muted border border-border focus-within:border-accent transition-all shadow-xs">
+            <input
+              type="text"
+              value={quickMsg}
+              onChange={(e) => setQuickMsg(e.target.value)}
+              placeholder={`Say something nice to ${matchedProfile.name}...`}
+              className="flex-1 px-3 py-1.5 text-xs font-medium bg-transparent focus:outline-none placeholder:text-text-tertiary"
+            />
+            <button
+              type="submit"
+              disabled={!quickMsg.trim() || sending}
+              className="btn btn-primary px-3 py-1.5 text-xs font-bold disabled:opacity-40"
+            >
+              <Send className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </form>
+
         {/* Action CTAs */}
-        <div className="space-y-3">
-          {/* In-App Direct Chat */}
+        <div className="space-y-2.5">
           <button
             onClick={() => {
               onOpenChat(matchId);
               onClose();
             }}
-            className="w-full btn-coy py-3.5 px-4 text-sm font-black bg-coy-pink text-coy-dark border-2 border-coy-dark shadow-pop flex items-center justify-center gap-2"
+            className="w-full btn btn-primary py-3 text-xs sm:text-sm font-bold shadow-sm"
           >
-            <MessageCircle className="w-5 h-5 stroke-[2.5]" />
-            <span>Send First Message to {matchedProfile.name}</span>
+            <MessageCircle className="w-4 h-4" />
+            <span>Open Conversation</span>
           </button>
 
-          {/* WhatsApp Direct Connect */}
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(
-              `Hey ${matchedProfile.name}! We matched on Sparks 😊`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full btn-coy btn-coy-whatsapp py-3 px-4 text-xs font-black border-2 border-coy-dark shadow-pop flex items-center justify-center gap-2"
-          >
-            <Send className="w-4 h-4 stroke-[2.5]" />
-            <span>Say Hey on WhatsApp</span>
-          </a>
-
-          {/* Keep Swiping */}
           <button
             onClick={onClose}
-            className="w-full py-2 text-xs font-extrabold text-coy-muted hover:text-coy-dark transition-colors"
+            className="w-full py-2 text-xs font-semibold text-text-tertiary hover:text-text transition-colors"
           >
-            Keep Swiping
+            Keep Browsing
           </button>
         </div>
       </div>

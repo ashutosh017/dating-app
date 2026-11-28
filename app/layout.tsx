@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sparks — Dating & Meaningful Connections",
-  description: "Connect with real people based on shared chemistry and interests. Like profiles, get notified, and match to text.",
+  title: "Titanic — Meaningful Connections & Modern Dating",
+  description: "Connect with authentic people nearby. Real profiles, instant match notifications, and meaningful conversations.",
 };
 
 export const viewport: Viewport = {
@@ -12,7 +12,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#FF3D81",
+  themeColor: "#FAF9F6",
 };
 
 export default function RootLayout({
@@ -26,11 +26,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#F6F4FA] text-[#15121D] select-none font-sans">
+      <body className="min-h-full flex flex-col bg-bg text-text select-none font-sans">
         {children}
       </body>
     </html>

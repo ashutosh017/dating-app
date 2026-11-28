@@ -1,0 +1,1 @@
+Hey I want you to redesign the whole frontend using stagesaw skill and give it modern dating platform look. and use other design skills as required but give me the best result possible.
